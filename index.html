@@ -52,7 +52,10 @@
 .document-list .resource a:hover{color:var(--accent)}
 .document-list .pdf-label{color:var(--accent);font-size:11px;font-weight:700;letter-spacing:1px;white-space:nowrap;flex-shrink:0}
 
-</style></head><body>
+
+/* Violeta mineral: selected from the three approved previews (light mode). */
+:root:not(.dark){--bg:#EBE8F4;--paper:#FAF9FD;--ink:#302B44;--muted:#625D73;--accent:#65558E;--line:#D4CDE5;--soft:#E3DDF1;--gold:#9D805D;--shadow:0 12px 40px rgba(56,35,77,.07)}
+:root:not(.dark) .mathpanel{background:linear-gradient(130deg,#766B9B,#403755)} :root:not(.dark) .mathpanel svg path{stroke:#D9D3EE} :root:not(.dark) .feature .smalllink,:root:not(.dark) .feature .inline-link,:root:not(.dark) .feature .eyebrow{color:#D9D3EE!important}</style></head><body>
 <header class="top"><div class="shell nav"><a class="brand" id="brand" href="#home">Daniel <em>Gil-Muñoz</em></a><nav class="links" id="links" aria-label="Main navigation"><a data-nav="home" href="#home">Home</a><a data-nav="research" href="#research">Research</a><a data-nav="publications" href="#publications">Publications</a><a data-nav="teaching" href="#teaching">Teaching</a><a data-nav="about" href="#about">About</a></nav><div class="tools"><button class="iconbtn" id="theme" aria-label="Toggle dark mode" title="Light / dark mode">◐</button><button class="iconbtn menu" id="menu" aria-label="Toggle menu">☰</button></div></div></header>
 <main class="shell" id="app" tabindex="-1"></main><div class="shell"><footer class="footer"><div>© <span id="year"></span> <span id="footerName">Daniel Gil-Muñoz</span></div><div><a href="#about">Contact</a></div></footer></div>
 <script>

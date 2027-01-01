@@ -290,27 +290,28 @@ document.addEventListener('input',e=>{if(e.target.id==='pubsearch'){pubSearch=e.
  const disabled=()=>{try{return localStorage.getItem('skipgc')==='t'}catch{return true}};
  const refreshOpt=()=>{opt.textContent=disabled()?'Enable statistics for this browser':'Disable statistics for this browser'};
  refreshOpt();
- opt.addEventListener('click',()=>{try{if(disabled())localStorage.removeItem('skipgc');else localStorage.setItem('skipgc','t');refreshOpt();if(!disabled())start()}catch{}});
+ opt.addEventListener('click',()=>{try{if(disabled())localStorage.removeItem('skipgc');else{localStorage.setItem('skipgc','t');pending.length=0;lastPage=null}refreshOpt();if(!disabled()){start();pageview()}}catch{}});
  const routes=new Set(['home','research','publications','teaching','about']);
  const pdfs=new Set(['cv-en.pdf','cv-es.pdf','cv-ca.pdf','thesis/thesis-corrected.pdf','pisa-2025/lecture-notes.pdf','pisa-2025/syllabus.pdf','pisa-2025/exercises-01-galois-theory.pdf','pisa-2025/exercises-02-hopf-algebras.pdf','pisa-2025/exercises-03-greither-pareigis.pdf','pisa-2025/exercises-04-applications.pdf','pisa-2025/exercises-05-module-theory.pdf']);
- let started=false,ready=false,lastPage=null,initial=true;
+ let started=false,ready=false,lastPage=null,initial=true;const pending=[];
  const permitted=()=>!disabled()&&navigator.doNotTrack!=='1'&&navigator.globalPrivacyControl!==true&&!location.search;
  const count=vars=>{if(ready&&permitted())try{window.goatcounter.count(vars)}catch{}};
+ const countEvent=vars=>{if(ready)count(vars);else if(permitted()&&pending.length<20)pending.push(vars)};
  const referringOrigin=()=>{try{const u=new URL(document.referrer);return ['http:','https:'].includes(u.protocol)&&u.hostname!==host?u.origin:''}catch{return ''}};
  function route(){const hash=location.hash.slice(1)||'home';return routes.has(hash)?hash:null}
  function pageview(){const page=route();if(!page||!ready||!permitted()||page===lastPage)return;count({path:page==='home'?'/':'/#'+page,title:page[0].toUpperCase()+page.slice(1),referrer:initial?referringOrigin():''});lastPage=page;initial=false}
- function event(e){if(!ready||!permitted()||e.defaultPrevented||(e.type==='auxclick'&&e.button!==1))return;
+ function event(e){if(!permitted()||(e.type==='auxclick'&&e.button!==1))return;
   const a=e.target.closest?.('a[href]');if(!a)return;
   let u;try{u=new URL(a.getAttribute('href'),location.href)}catch{return}
-  if(u.origin===location.origin&&u.pathname.startsWith('/public/')){const name=u.pathname.slice(8);if(pdfs.has(name))count({path:'pdf/'+name,title:'PDF click: '+name,event:true,referrer:'',no_session:true});return}
+  if(u.origin===location.origin&&u.pathname.startsWith('/public/')){const name=u.pathname.slice(8);if(pdfs.has(name))countEvent({path:'pdf/'+name,title:'PDF click: '+name,event:true,referrer:'',no_session:true});return}
   const article=a.closest('.publication[data-key]');if(!article||!a.closest('.pubactions')||!['https:','http:'].includes(u.protocol))return;
   const key=article.dataset.key;if(!/^[A-Za-z0-9_-]+$/.test(key)||!papers.some(p=>p.key===key))return;
   const label=a.textContent.replace(/↗/g,'').trim();const service={'DOI':'doi','arXiv':'arxiv','ResearchGate':'researchgate','Original deposited version (TDX)':'tdx','Read publication':'publication','Repository':'repository'}[label];
-  if(service)count({path:'publication/'+key+'/'+service,title:'Publication link: '+key+' ('+service+')',event:true,referrer:'',no_session:true});
+  if(service)countEvent({path:'publication/'+key+'/'+service,title:'Publication link: '+key+' ('+service+')',event:true,referrer:'',no_session:true});
  }
- function start(){if(started||(!permitted()&&location.hash!=='#toggle-goatcounter'))return;started=true;window.goatcounter={no_onload:true,no_events:true};const script=document.createElement('script');script.async=true;script.src='https://gc.zgo.at/count.js';script.referrerPolicy='origin';script.dataset.goatcounter='https://daniel-gil-munoz.goatcounter.com/count';script.onload=()=>{ready=typeof window.goatcounter.count==='function';refreshOpt();pageview()};document.head.appendChild(script)}
+ function start(){if(started||(!permitted()&&location.hash!=='#toggle-goatcounter'))return;started=true;window.goatcounter={no_onload:true,no_events:true};const script=document.createElement('script');script.async=true;script.src='https://gc.zgo.at/count.js';script.referrerPolicy='origin';script.dataset.goatcounter='https://daniel-gil-munoz.goatcounter.com/count';script.onload=()=>{ready=typeof window.goatcounter.count==='function';refreshOpt();pageview();pending.splice(0).forEach(count)};document.head.appendChild(script)}
  window.addEventListener('hashchange',()=>{if(location.hash==='#toggle-goatcounter'){location.reload();return}pageview()});
- document.addEventListener('click',event);document.addEventListener('auxclick',event);start();
+ document.addEventListener('click',event,true);document.addEventListener('auxclick',event,true);start();
 })();
 </script>
 </body></html>
